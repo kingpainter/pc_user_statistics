@@ -1,7 +1,11 @@
 # File Name: sensor.py
-# Version: 2.12.0
+# Version: 2.18.0
 # Description: Sensor entities for the PC User Statistics integration.
-# Last Updated: June 26, 2026
+# Last Updated: December 1, 2026
+#
+# Changes in 2.18.0:
+#   FIX: Hub device is created explicitly and per-user devices link to it
+#        via via_device_id (via_device is deprecated in HA 2026.8+).
 #
 # Changes in 2.12.0:
 #   FIX: async_setup_entry now reads coordinator via entry.runtime_data

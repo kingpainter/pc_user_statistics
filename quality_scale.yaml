@@ -1,7 +1,7 @@
 # quality_scale.yaml
 # Tracks PC User Statistics compliance with HA Integration Quality Scale.
 # See: https://developers.home-assistant.io/docs/integration_quality_scale_index/
-# Version: 2.6.1 | Last Updated: March 8, 2026
+# Version: 2.18.0 | Last Updated: December 1, 2026
 
 rules:
 
@@ -55,7 +55,7 @@ rules:
     comment: has_entity_name = True on all entities.
   icon-translations:
     status: todo
-    comment: Icons defined in Python — consider moving to strings.json icons section.
+    comment: Icons defined in Python — move to strings.json/translation icons section.
   reconfiguration-flow:
     status: done
     comment: async_step_reconfigure added in v2.5.0.
@@ -101,7 +101,7 @@ rules:
   # ── Gold ────────────────────────────────────────────────────────────────────
   devices:
     status: done
-    comment: Hub device + per-user devices with via_device links.
+    comment: Hub device + per-user devices linked via via_device_id.
   discovery:
     status: exempt
     comment: Local integration — discovery not applicable.
@@ -141,9 +141,6 @@ rules:
   exception-translations:
     status: todo
     comment: Translate user-facing error strings.
-  icon-translations:
-    status: todo
-    comment: Move icons to translation files.
   linting:
     status: todo
     comment: Add Ruff + mypy strict to CI pipeline (v3.0.0).

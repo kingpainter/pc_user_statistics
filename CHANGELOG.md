@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [Backend] sensor.py 2.18.0 - 2026-12-01
+
+### Fixed
+
+- **Deprecated `via_device` i device-link**: Hub-enheden oprettes nu eksplicit via `device_registry.async_get_or_create(config_entry_id=...)`, og brugerenheder linker med `via_device_id` i stedet for det deprecated `via_device`-tuple. Advarslen "will stop working in Home Assistant 2027.8.0" er dermed fjernet.
+- **Tests**: `Monthly*Sensor`-konstruktørerne har fået valgfri `hub_device_id`-parameter (default `None`), så eksisterende kald er uændrede.
+
+### Removed
+
+- Forældet kopi `tests/files/` og stray `.py`-fil i roden.
+
+---
 ## [Backend] __init__.py 2.16.0 - 2026-08-22
 
 ### Changed
