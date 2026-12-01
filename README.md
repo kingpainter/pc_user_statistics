@@ -1,7 +1,7 @@
 # PC User Statistics
 
-[![Version](https://img.shields.io/badge/version-2.15.0-blue.svg)](https://github.com/kingpainter/pc_user_statistics)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.1+-blue.svg)](https://www.home-assistant.io/)
+[![Version](https://img.shields.io/badge/version-2.18.0-blue.svg)](https://github.com/kingpainter/pc_user_statistics)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.8+-blue.svg)](https://www.home-assistant.io/)
 [![Quality Scale](https://img.shields.io/badge/quality-silver%20→%20gold-gold.svg)](https://developers.home-assistant.io/docs/integration_quality_scale_index/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -43,7 +43,7 @@ A Home Assistant custom integration for tracking gaming PC usage statistics per 
 
 ### Prerequisites
 
-- **Home Assistant**: 2024.1 or newer
+- **Home Assistant**: 2026.8 or newer
 - **InfluxDB**: Running and accessible (v1.x)
 - **Required Sensors**:
   - User login sensor (returns current username as state)
@@ -59,9 +59,12 @@ A Home Assistant custom integration for tracking gaming PC usage statistics per 
 4. Search for **PC User Statistics**
 5. Enter your InfluxDB connection details
 
-### HACS (Coming Soon)
+### HACS
 
-*HACS submission pending*
+1. In HACS, open **⋮ → Custom repositories**
+2. Add `https://github.com/kingpainter/pc_user_statistics` with category **Integration**
+3. Install **PC User Statistics**, then restart Home Assistant
+4. Continue with step 3 under Manual Installation
 
 ---
 
