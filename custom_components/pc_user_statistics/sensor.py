@@ -11,6 +11,7 @@
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -40,6 +41,18 @@ async def async_setup_entry(
     coordinator = config_entry.runtime_data
     entities = []
 
+    # Create the hub device up front so its registry ID can be used as
+    # via_device_id for the per-user devices (via_device is deprecated).
+    hub_device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, f"{config_entry.entry_id}_{HUB_DEVICE_ID}")},
+        name=HUB_DEVICE_NAME,
+        manufacturer=HUB_DEVICE_MANUFACTURER,
+        model=HUB_DEVICE_MODEL,
+        sw_version=__version__,
+    )
+    hub_device_id = hub_device.id
+
     # Hub sensors (live status) — diagnostic category
     entities.append(CurrentUserSensor(coordinator, config_entry))
     entities.append(CurrentSessionTimeSensor(coordinator, config_entry))
@@ -48,9 +61,9 @@ async def async_setup_entry(
 
     # User sensors (monthly statistics) — primary data, no category
     for user in coordinator.tracked_users:
-        entities.append(MonthlyTimeSensor(coordinator, config_entry, user))
-        entities.append(MonthlyEnergySensor(coordinator, config_entry, user))
-        entities.append(MonthlyCostSensor(coordinator, config_entry, user))
+        entities.append(MonthlyTimeSensor(coordinator, config_entry, user, hub_device_id=hub_device_id))
+        entities.append(MonthlyEnergySensor(coordinator, config_entry, user, hub_device_id=hub_device_id))
+        entities.append(MonthlyCostSensor(coordinator, config_entry, user, hub_device_id=hub_device_id))
 
     async_add_entities(entities)
     _LOGGER.info("Added %d sensor entities for users: %s", len(entities), coordinator.tracked_users)
@@ -112,7 +125,14 @@ class PCStatisticsUserSensor(CoordinatorEntity, SensorEntity):
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, config_entry: ConfigEntry, user: str, sensor_key: str):
+    def __init__(
+        self,
+        coordinator,
+        config_entry: ConfigEntry,
+        user: str,
+        sensor_key: str,
+        hub_device_id: str | None = None,
+    ):
         """Initialize user sensor."""
         super().__init__(coordinator)
         self._config_entry = config_entry
@@ -140,7 +160,7 @@ class PCStatisticsUserSensor(CoordinatorEntity, SensorEntity):
             manufacturer=HUB_DEVICE_MANUFACTURER,
             model="User Statistics",
             sw_version=__version__,
-            via_device=(DOMAIN, f"{config_entry.entry_id}_{HUB_DEVICE_ID}"),
+            via_device_id=hub_device_id,
         )
 
     @property
@@ -205,8 +225,8 @@ class CurrentSessionCostSensor(PCStatisticsHubSensor):
 class MonthlyTimeSensor(PCStatisticsUserSensor):
     """Sensor: total usage time this month in seconds."""
 
-    def __init__(self, coordinator, config_entry: ConfigEntry, user: str):
-        super().__init__(coordinator, config_entry, user, "monthly_time")
+    def __init__(self, coordinator, config_entry: ConfigEntry, user: str, hub_device_id: str | None = None):
+        super().__init__(coordinator, config_entry, user, "monthly_time", hub_device_id)
 
     @property
     def native_value(self) -> float:
@@ -216,8 +236,8 @@ class MonthlyTimeSensor(PCStatisticsUserSensor):
 class MonthlyEnergySensor(PCStatisticsUserSensor):
     """Sensor: total energy consumption this month in kWh."""
 
-    def __init__(self, coordinator, config_entry: ConfigEntry, user: str):
-        super().__init__(coordinator, config_entry, user, "monthly_energy")
+    def __init__(self, coordinator, config_entry: ConfigEntry, user: str, hub_device_id: str | None = None):
+        super().__init__(coordinator, config_entry, user, "monthly_energy", hub_device_id)
 
     @property
     def native_value(self) -> float:
@@ -227,8 +247,8 @@ class MonthlyEnergySensor(PCStatisticsUserSensor):
 class MonthlyCostSensor(PCStatisticsUserSensor):
     """Sensor: total electricity cost this month in DKK."""
 
-    def __init__(self, coordinator, config_entry: ConfigEntry, user: str):
-        super().__init__(coordinator, config_entry, user, "monthly_cost")
+    def __init__(self, coordinator, config_entry: ConfigEntry, user: str, hub_device_id: str | None = None):
+        super().__init__(coordinator, config_entry, user, "monthly_cost", hub_device_id)
 
     @property
     def native_value(self) -> float:
